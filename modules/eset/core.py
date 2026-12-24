@@ -384,7 +384,7 @@ class EsetProtectHubRegister:
         
         try:
             WebDriverWait(self.driver, 15).until(
-                lambda d: d.find_element(By.ID, 'registration-email-sent').text == 'We sent you a verification email'
+                lambda d: 'email sent' in (d.find_element(By.ID, 'registration-email-sent').text or '').lower()
             )
             logging.info('Successfully!')
             console_log('Successfully!', OK)
@@ -412,7 +412,7 @@ class EsetProtectHubRegister:
         self.driver.execute_script('arguments[0].click();', button)
         
         WebDriverWait(self.driver, 15).until(
-            lambda d: d.find_element(By.ID, 'activated-user-title').text == 'Your account has been successfully activated'
+            lambda d: 'account has been successfully activated' in (d.find_element(By.ID, 'account-login-activated').text or '').lower()
         )
         logging.info('Successfully!')
         console_log('Successfully!', OK)
@@ -453,7 +453,7 @@ class EsetProtectHubKeygen:
         self.wait.until(EC.presence_of_element_located((By.ID, 'username'))).send_keys(self.email_obj.email)
         self.driver.find_element(By.ID, 'password').send_keys(self.eset_password)
         
-        login_button = self.driver.find_element(By.ID, "btn-login")
+        login_button = self.driver.find_element(By.ID, 'btn-login')
         self.driver.execute_script('arguments[0].click();', login_button)
         
         self.wait.until(EC.presence_of_element_located((By.ID, 'welcome-dialog-trial-link')))
@@ -477,9 +477,10 @@ class EsetProtectHubKeygen:
                     logging.info('Request successfully sent!')
                     console_log('Request successfully sent!', OK)
                     try:
-                        skip_button = self.driver.find_element(By.ID, 'welcome-dialog-skip-button')
+                        skip_button = self.driver.find_element(By.CSS_SELECTOR, "button[data-label='welcome-dialog-tile-header-close']")
                         self.driver.execute_script('arguments[0].click();', skip_button)
-                    except Exception:
+                    except Exception as e:
+                        print(e)      
                         pass
                     break
             except Exception:
